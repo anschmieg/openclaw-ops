@@ -1,0 +1,38 @@
+services:
+  openclaw-gateway:
+    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:latest}
+    restart: unless-stopped
+    init: true
+    environment:
+      HOME: /home/node
+      TERM: xterm-256color
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR:-./state/config}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-./state/workspace}:/home/node/.openclaw/workspace
+    ports:
+      - "${OPENCLAW_GATEWAY_PORT:-18789}:18789"
+    command:
+      [
+        "node",
+        "dist/index.js",
+        "gateway",
+        "start",
+        "--port",
+        "${OPENCLAW_GATEWAY_PORT:-18789}"
+      ]
+
+  openclaw-cli:
+    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:latest}
+    init: true
+    stdin_open: true
+    tty: true
+    environment:
+      HOME: /home/node
+      TERM: xterm-256color
+      BROWSER: echo
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR:-./state/config}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-./state/workspace}:/home/node/.openclaw/workspace
+    entrypoint: ["node", "dist/index.js"]
